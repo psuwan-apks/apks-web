@@ -1,7 +1,7 @@
 <?php
 
 return [
-    'APP_NAME' => 'APKS-ERP',
+    'APP_NAME' => 'APKS-WEB',
     'CUSTOMERS_TITLE' => 'Customers',
     'NAV_DASHBOARD' => 'Dashboard',
     'NAV_ADMIN' => 'Admin',

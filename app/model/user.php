@@ -9,12 +9,12 @@ class User {
             // Seed default hardcoded users
             $defaultUsers = [
                 [
-                    'username' => 'admin',
-                    'password_hash' => password_hash('admin123', PASSWORD_DEFAULT)
+                    'username' => 'nimda',
+                    'password_hash' => password_hash('nimda123', PASSWORD_DEFAULT)
                 ],
                 [
-                    'username' => 'user',
-                    'password_hash' => password_hash('password', PASSWORD_DEFAULT)
+                    'username' => 'resu',
+                    'password_hash' => password_hash('p@assw0rd', PASSWORD_DEFAULT)
                 ]
             ];
             self::saveUsers($defaultUsers);

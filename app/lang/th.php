@@ -1,7 +1,7 @@
 <?php
 
 return [
-    'APP_NAME' => 'เอพีเคเอส-อีอาร์พี',
+    'APP_NAME' => 'เอพีเคเอส-เว็บ',
     'CUSTOMERS_TITLE' => 'ลูกค้า',
     'NAV_DASHBOARD' => 'แดชบอร์ด',
     'NAV_ADMIN' => 'ผู้ดูแลระบบ',

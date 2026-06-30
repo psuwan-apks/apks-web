@@ -7,8 +7,8 @@ $config = [
     'PATH_TO_DATA' => APPLICATION_PATH . DS . 'data' . DS,
     'PATH_TO_PDF' => APPLICATION_PATH . DS . 'pdf' . DS,
     'PATH_TO_LIB' => APPLICATION_PATH . DS . 'lib' . DS,
-    'OAUTH_CLIENT_ID' => 'client_1t4kbEFuDQqAFGlc',
-    'OAUTH_CLIENT_SECRET' => 'secret_7Wmcf9DvVPrJTrnkXDqjUknAl0h5f2gV',
+    'OAUTH_CLIENT_ID' => 'client_NTG0rfPPsiUp9uMZ',
+    'OAUTH_CLIENT_SECRET' => 'secret_tQIVG7dSje6QNOcOlh1cLk3SXroTllrd',
     'OAUTH_PROVIDER_URL' => null, // Auto-detected if null
 ];
 
