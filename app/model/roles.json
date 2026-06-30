@@ -1,0 +1,12 @@
+[
+    {
+        "name": "admin",
+        "description": "Administrator with full access",
+        "permissions": ["*"]
+    },
+    {
+        "name": "user",
+        "description": "Standard user",
+        "permissions": ["guest:home", "calendar:calendar"]
+    }
+]
