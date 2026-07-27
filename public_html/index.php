@@ -4,8 +4,9 @@ ini_set('display_errors', 1);
 ini_set('display_startup_errors', 1);
 error_reporting(E_ALL);
 
-// Date Default TimeZone set
-date_default_timezone_set('Asia/Bangkok');
+// Date Default TimeZone — defined in app/config/app.config.php
+// (also set inside config.php after app.config.php is loaded; this is an early safety set)
+date_default_timezone_set(defined('APP_TIMEZONE') ? APP_TIMEZONE : 'Asia/Bangkok');
 
 // Session
 if (session_status() == PHP_SESSION_NONE) {
@@ -35,7 +36,8 @@ defined('APPLICATION_PATH') || define('APPLICATION_PATH', realpath($dir_app));
 require APPLICATION_PATH . DS . 'config' . DS . 'config.php';
 
 /* Language translation */
-$lang = $_SESSION['LANGUAGE'] ?? ($_SESSION['LANGUAGE'] = 'th');
+// Default language — defined in app/config/app.config.php
+$lang = $_SESSION['LANGUAGE'] ?? ($_SESSION['LANGUAGE'] = (defined('APP_LANG') ? APP_LANG : 'th'));
 
 $translations = include $config['PATH_TO_LANG'] . $lang . '.php';
 /* Language translation */

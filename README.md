@@ -23,7 +23,8 @@
 apks-web/
 ├── app/                        # Protected Application Logic & Architecture
 │   ├── config/                 # Configuration & Path Constants Mapping
-│   │   ├── config.php          # Central Configuration, Path Constants & Helper Loader
+│   │   ├── app.config.php      # ⭐ CLONE TARGET — All per-deployment settings (OAuth, DB, App Identity)
+│   │   ├── config.php          # MVC Bootstrap Loader (reads app.config.php, maps paths)
 │   │   └── index.html          # Directory Security Index
 │   ├── data/                   # JSON Data Stores
 │   │   └── calendar-events.json # Persisted Calendar Event Records
@@ -151,30 +152,70 @@ APKS Web Application acts as a client connected to the **APKS Central OAuth2 Ide
      ```bash
      php -S localhost:8000 -t public_html
      ```
-2. **Central Configuration (`app/config/config.php`)**:
-   Adjust application path mappings and OAuth SSO credentials if necessary:
+2. **Edit the single configuration file** — `app/config/app.config.php`:
+   This is the **only file** you need to modify to configure the application:
    ```php
-   $config = [
-       'PATH_TO_MODEL'       => APPLICATION_PATH . DS . 'model' . DS,
-       'PATH_TO_VIEW'        => APPLICATION_PATH . DS . 'view' . DS,
-       'PATH_TO_LANG'        => APPLICATION_PATH . DS . 'lang' . DS,
-       'PATH_TO_DATA'        => APPLICATION_PATH . DS . 'data' . DS,
-       'PATH_TO_PDF'         => APPLICATION_PATH . DS . 'pdf' . DS,
-       'PATH_TO_LIB'         => APPLICATION_PATH . DS . 'lib' . DS,
-       'OAUTH_CLIENT_ID'     => 'client_Sj9qFMF2HCzw2DMb',
-       'OAUTH_CLIENT_SECRET' => 'secret_xclpZSBy4uEIa678KC5Vi9yElbibgxet',
-       'OAUTH_PROVIDER_URL'  => 'http://localhost/htdocs/app-web-1/apks-users/public_html/',
-   ];
+   // --- Application Identity ---
+   define('APP_NAME',     'apks-web');        // Must match OAuth client 'name' in apks-users
+
+   // --- Timezone & Language ---
+   define('APP_TIMEZONE', 'Asia/Bangkok');    // PHP timezone string
+   define('APP_LANG',     'th');              // Default language: 'th' or 'en'
+
+   // --- OAuth Credentials (from apks-users admin panel) ---
+   define('OAUTH_CLIENT_ID',     'client_xxxxxxxxxxxxxxxx');
+   define('OAUTH_CLIENT_SECRET', 'secret_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx');
+   define('OAUTH_PROVIDER_URL',  'http://your-server/apks-users/public_html/');
+
+   // --- Database ---
+   define('APP_DB_HOST', 'localhost');
+   define('APP_DB_PORT', 3306);
+   define('APP_DB_NAME', 'your_database');
+   define('APP_DB_USER', 'your_db_user');
+   define('APP_DB_PASS', 'your_db_password');
+   define('APP_DB_CHAR', 'utf8mb4');
    ```
-3. **Database Configuration** (Optional):
-   Set database connection parameters in `app/lib/functions-mysql.php`:
-   ```php
-   const DB_HOST = 'localhost';
-   const DB_USER = 'root';
-   const DB_PASS = 'your_password';
-   const DB_NAME = 'your_db';
-   const DB_PORT = 3306;
-   ```
+
+---
+
+## 🔁 Cloning as a New Application
+
+This project is designed as a **mother template**. Cloning it to create a new child application requires changing only **one file**.
+
+### Steps
+
+```bash
+# 1. Clone the repository
+git clone <repo-url> my-new-app
+
+# 2. Edit the single config file
+nano my-new-app/app/config/app.config.php
+```
+
+Then fill in:
+
+| Setting | Constant | Description |
+|---------|----------|-------------|
+| App name | `APP_NAME` | Must match `name` field of OAuth client in apks-users |
+| Timezone | `APP_TIMEZONE` | Any valid PHP timezone string |
+| Language | `APP_LANG` | `'th'` (Thai) or `'en'` (English) |
+| OAuth Client ID | `OAUTH_CLIENT_ID` | From apks-users admin panel |
+| OAuth Secret | `OAUTH_CLIENT_SECRET` | From apks-users admin panel |
+| Provider URL | `OAUTH_PROVIDER_URL` | Base URL of apks-users `public_html/` |
+| DB credentials | `APP_DB_*` | MySQL connection details |
+
+```bash
+# 3. Register the new app in apks-users
+#    Add a row to tbl4users_oauth_clients:
+#    - client_id     → value of OAUTH_CLIENT_ID
+#    - client_secret → value of OAUTH_CLIENT_SECRET
+#    - name          → value of APP_NAME
+#    - redirect_uri  → http://your-server/my-new-app/public_html/index.php
+
+# 4. Deploy — done!
+```
+
+> **No other files need to be modified.** All application code is fully generic and reads exclusively from `app.config.php`.
 
 ### 🔗 Quick Access Points
 

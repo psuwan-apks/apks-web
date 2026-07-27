@@ -1,6 +1,6 @@
 <?php
-// Set timezone
-date_default_timezone_set('Asia/Bangkok');
+// Timezone is set from APP_TIMEZONE defined in app/config/app.config.php.
+date_default_timezone_set(defined('APP_TIMEZONE') ? APP_TIMEZONE : 'UTC');
 
 function get(string $name, string $default = ''): string
 {

@@ -3,22 +3,12 @@
 class User {
     private static string $dataFile = __DIR__ . '/users.json';
 
-    // Load all users from JSON file, seeding default users if empty/not exists
+    // Load all users from JSON file.
+    // No default users are seeded — register the first admin via the UI.
     private static function loadUsers(): array {
         if (!file_exists(self::$dataFile)) {
-            // Seed default hardcoded users
-            $defaultUsers = [
-                [
-                    'username' => 'nimda',
-                    'password_hash' => password_hash('nimda123', PASSWORD_DEFAULT)
-                ],
-                [
-                    'username' => 'resu',
-                    'password_hash' => password_hash('p@assw0rd', PASSWORD_DEFAULT)
-                ]
-            ];
-            self::saveUsers($defaultUsers);
-            return $defaultUsers;
+            self::saveUsers([]);
+            return [];
         }
         $json = file_get_contents(self::$dataFile);
         $data = json_decode($json, true);
@@ -139,8 +129,10 @@ class User {
         $script_dir = dirname($scriptName);
         $script_dir = str_replace('\\', '/', $script_dir);
         
-        if (strpos($script_dir, '/apks-erp/public_html') !== false) {
-            $provider_dir = str_replace('/apks-erp/public_html', '/apks-users/public_html', $script_dir);
+        // Use APP_NAME (from app.config.php) to derive this app's folder path
+        $app_path = '/' . APP_NAME . '/public_html';
+        if (strpos($script_dir, $app_path) !== false) {
+            $provider_dir = str_replace($app_path, '/apks-users/public_html', $script_dir);
             return $protocol . "://" . $host . $provider_dir;
         }
         
@@ -155,15 +147,13 @@ class User {
     }
 
     // Sync client redirect URI in central DB
+    // Uses db_connected() which reads credentials from app.config.php via APP_DB_* constants.
     public static function sync_oauth_client_redirect(string $client_id, string $redirect_uri) {
         try {
-            $pdo = new PDO('mysql:host=localhost;port=3306;dbname=db4apks_webapp;charset=utf8mb4', 'root', '@dmin1234S', [
-                PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-                PDO::ATTR_TIMEOUT => 2
-            ]);
+            $pdo = db_connected();
             $stmt = $pdo->prepare("UPDATE `tbl4users_oauth_clients` SET `redirect_uri` = :uri WHERE `client_id` = :client_id");
             $stmt->execute([
-                ':uri' => $redirect_uri,
+                ':uri'       => $redirect_uri,
                 ':client_id' => $client_id
             ]);
         } catch (Throwable $e) {
@@ -263,10 +253,12 @@ switch ($ACT2PROCESS):
                     log_event('user_register', 'info', 'Resolved application name from client_id: ' . $application, $application);
                 } else {
                     log_event('user_register', 'warning', 'Client ID lookup failed or no name found for client_id: ' . $client_id_param, $client_id_param);
-                    $application = !empty($_POST['application']) ? $_POST['application'] : (!empty($_GET['app']) ? $_GET['app'] : 'apks-erp');
+                    // Fallback to APP_NAME defined in app.config.php
+                    $application = !empty($_POST['application']) ? $_POST['application'] : (!empty($_GET['app']) ? $_GET['app'] : APP_NAME);
                 }
             } else {
-                $application = !empty($_POST['application']) ? $_POST['application'] : (!empty($_GET['app']) ? $_GET['app'] : 'apks-erp');
+                // Fallback to APP_NAME defined in app.config.php
+                $application = !empty($_POST['application']) ? $_POST['application'] : (!empty($_GET['app']) ? $_GET['app'] : APP_NAME);
                 log_event('user_register', 'info', 'No client_id provided, using fallback application: ' . $application, $application);
             }
             $username = trim($_POST['username'] ?? '');
@@ -279,7 +271,7 @@ switch ($ACT2PROCESS):
                 $error = 'Passwords do not match.';
             } else {
                 $res = api_users_request('POST', 'create', ['username' => $username, 'password' => $password, 'application' => $application]);
-                if (isset($res['status']) && $res['status'] === 'success') {
+                if (is_array($res) && isset($res['status']) && $res['status'] === 'success') {
                     log_event('user_register', 'success', 'User registered successfully via API: ' . $username, $username);
                     
                     // Save to local users.json so subsequent logins work
@@ -293,8 +285,12 @@ switch ($ACT2PROCESS):
                     header('Location: ./index.php');
                     exit;
                 } else {
-                    $error = $res['error_description'] ?? 'Failed to register user. Username may already exist.';
-                    log_event('user_register', 'failure', 'Registration via API failed for: ' . $username, $username);
+                    if (!is_array($res)) {
+                        $error = 'Could not connect to Central Identity Provider (apks-users). Please check OAUTH_PROVIDER_URL in app.config.php.';
+                    } else {
+                        $error = $res['error_description'] ?? 'Failed to register user.';
+                    }
+                    log_event('user_register', 'failure', 'Registration via API failed for ' . $username . ': ' . $error, $username);
                 }
             }
         }

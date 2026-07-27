@@ -1,11 +1,13 @@
 <?php
-// Database configuration constants
-const DB_HOST = 'localhost';
-const DB_USER = 'root';
-const DB_PASS = '@dmin1234S';
-const DB_NAME = 'db4apks_webapp';
-const DB_CHAR = 'utf8mb4';
-const DB_PORT = 3306;
+// Database configuration — values are defined in app/config/app.config.php.
+// Do NOT hardcode credentials here; edit app.config.php instead.
+// Aliases kept for backward-compatible usage in this file.
+define('DB_HOST', APP_DB_HOST);
+define('DB_USER', APP_DB_USER);
+define('DB_PASS', APP_DB_PASS);
+define('DB_NAME', APP_DB_NAME);
+define('DB_CHAR', APP_DB_CHAR);
+define('DB_PORT', APP_DB_PORT);
 
 /**
  * Establish a PDO database connection.
