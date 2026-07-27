@@ -1,135 +1,195 @@
 # APKS Web Application
 
-APKS is a modern, lightweight, custom-built PHP web application leveraging a home-grown Model-View-Controller (MVC) pattern. It features an interactive layout, localized dual-language support (English/Thai), a dynamic drag-and-drop navigation menu manager, an integrated Schedule-X calendar system, secure session-based authentication, and Thai-compatible PDF generation via TCPDF.
+**APKS Web Application** is a modern, lightweight PHP web application built on a custom Model-View-Controller (MVC) architecture. It features Role-Based Access Control (RBAC), Central OAuth2 Single Sign-On (SSO) client integration, an interactive visual navigation menu manager, an integrated Schedule-X calendar system, localized dual-language support (English/Thai), and Thai-compatible PDF generation via TCPDF.
 
 ---
 
 ## 🛠️ Technology Stack
 
-- **Backend Core**: PHP 7.4+
-- **Database Wrapper**: PDO-based MySQL utility handler
-- **Frontend Framework**: Bootstrap 5.3.8 & Vanilla CSS
-- **Icons**: FontAwesome (Pro/Thin variant icons)
+- **Backend Core**: PHP 7.4+ (Clean MVC Pattern & Custom Front Controller Routing)
+- **Authentication & SSO**: Central OAuth2 Authorization Server Client & Session-Based Local Authentication
+- **Access Control**: Role-Based Access Control (RBAC) matrix with dynamic route scanner (`app/model/roles.json`)
+- **Database & Data Store**: PDO MySQL Utility Wrappers & File-based JSON data stores (`users.json`, `roles.json`, `sidebar.json`, `calendar-events.json`)
+- **Frontend Framework**: Bootstrap 5.3.8, FontAwesome (Pro/Thin variant icons), & Custom Dark/Light Glassmorphic CSS
 - **Interactive Scripts**: jQuery 4.0.0, Popper.js, and SortableJS
-- **Calendar Engine**: Schedule-X Calendar v4.6.0 (Preact & core signals bundle)
-- **PDF Generation**: TCPDF with pre-compiled Thai font mappings (THSarabunPSK)
+- **Calendar Engine**: Schedule-X Calendar v4.6.0 (Preact & core signals bundle with Thai localization)
+- **PDF Generation**: TCPDF with pre-compiled UTF-8 Thai Sarabun font (`THSarabunPSK`) & template header generator
 
 ---
 
 ## 📁 Directory Structure
 
 ```text
-../
-├── assets/                     # Shared frontend libraries, stylesheets, & assets
-└── apks-web/
-    ├── app/                        # Main Application Code (Protected)
-    │   ├── config/                 # Application configuration & paths mapping
-    │   │   └── config.php          # Central configuration & libraries loader
-    │   ├── data/                   # JSON-based data stores
-    │   │   └── calendar-events.json
-    │   ├── lang/                   # Localization translation tables
-    │   │   ├── en.php              # English localization strings
-    │   │   └── th.php              # Thai localization strings
-    │   ├── lib/                    # Helper libraries & custom functions
-    │   │   ├── tcpdf/              # TCPDF core library
-    │   │   ├── functions.php       # General helper utilities (UUIDs, event logging)
-    │   │   ├── functions-datetime.php # Gregorian (AD) <=> Buddhist (BE) converters
-    │   │   ├── functions-lang.php  # Translation dictionary manager
-    │   │   └── functions-mysql.php # MySQL PDO wrappers & insert query builder
-    │   ├── menu/                   # Menu definition schema
-    │   │   └── sidebar.json        # Active sidebar layout configuration
-    │   ├── model/                  # Data models & business logic
-    │   │   ├── calendar.php        # Calendar event processing
-    │   │   ├── guest.php           # Guest actions routing
-    │   │   ├── user.php            # Authentication & registration logic
-    │   │   └── users.json          # Credentials store file (hashed)
-    │   └── view/                   # Layout & page templates
-    │       ├── user/               # User account templates (login/register)
-    │       ├── 404.php             # Page not found error layout
-    │       ├── calendar.php        # Calendar view page (Schedule-X integration)
-    │       ├── layout.php          # Main responsive dashboard layout wrapper
-    │       ├── menu-footer.php     # Footer bar wrapper
-    │       ├── menu-navbar.php     # Top navbar wrapper
-    │       ├── menu-sidebar.php    # Dynamic sidebar component wrapper
-    │       └── page-dashboard.php  # Main dashboard view content
-    └── public_html/                # Web Server Document Root (Publicly Accessible)
-        ├── ex-genpdf.php           # TCPDF Thai script PDF generation example
-        ├── index.php               # Front controller & request router
-        ├── logout.php              # Sign-out logic and session destruction
-        ├── menu-manager.php        # Visual Sidebar Menu Manager (Developer tool)
-        └── process.php             # Asynchronous request controller
+apks-web/
+├── app/                        # Protected Application Logic & Architecture
+│   ├── config/                 # Configuration & Path Constants Mapping
+│   │   ├── config.php          # Central Configuration, Path Constants & Helper Loader
+│   │   └── index.html          # Directory Security Index
+│   ├── data/                   # JSON Data Stores
+│   │   └── calendar-events.json # Persisted Calendar Event Records
+│   ├── lang/                   # Localization Translation Dictionaries
+│   │   ├── en.php              # English Translation Dictionary
+│   │   ├── th.php              # Thai Translation Dictionary
+│   │   └── index.html          # Directory Security Index
+│   ├── lib/                    # External Libraries & Helper Utilities
+│   │   ├── fpdf19/             # FPDF Core Library (Alternative/Legacy)
+│   │   ├── tcpdf/              # TCPDF Core Library & Thai Font Support
+│   │   ├── functions.php       # Core Utilities (UUID v4, token generation, log_event)
+│   │   ├── functions-datetime.php # Gregorian (AD) <=> Buddhist Era (BE) Date Helpers
+│   │   ├── functions-lang.php  # Translation Dictionary Manager & Key Resolver
+│   │   ├── functions-mysql.php # PDO MySQL Utility Wrappers & Prepared Queries
+│   │   └── index.html          # Directory Security Index
+│   ├── logs/                   # System Operation Logs
+│   │   └── *.log               # Daily JSON-Formatted Operational Logs
+│   ├── menu/                   # Navigation Menu Definitions
+│   │   ├── sidebar.json        # Dynamic Navigation Sidebar Structure & Matching Rules
+│   │   └── index.html          # Directory Security Index
+│   ├── model/                  # Application Controllers, Models & Business Logic
+│   │   ├── calendar.php        # Calendar Event Data Handling
+│   │   ├── guest.php           # Public Guest Page Controller
+│   │   ├── roles.php           # Role-Based Access Control (RBAC) Logic & Actions Scanner
+│   │   ├── roles.json          # RBAC Definitions & Permissions Schema
+│   │   ├── user.php            # Authentication, User Model & OAuth2 SSO Callback Handler
+│   │   ├── users.php           # User Management Logic & Provider Sync API Handler
+│   │   ├── users.json          # Local Account Credentials Fallback Store (Hashed)
+│   │   └── index.html          # Directory Security Index
+│   ├── pdf/                    # PDF Templating Assets
+│   │   ├── temp-header.php     # Custom TCPDF Header Layout Generator
+│   │   └── index.html          # Directory Security Index
+│   └── view/                   # View Templates & Layout Components
+│       ├── user/               # User Authentication Views
+│       │   ├── user-login.php  # Sign-In View (Local Credentials & Central SSO Button)
+│       │   └── user-register.php # Account Registration View
+│       ├── 404.php             # Page Not Found Layout View
+│       ├── calendar.php        # Schedule-X Interactive Calendar Interface
+│       ├── layout.php          # Main Application Dashboard Frame Layout Wrapper
+│       ├── menu-footer.php     # Dashboard Footer Component
+│       ├── menu-navbar.php     # Top Navigation Bar & Action Controls
+│       ├── menu-sidebar.php    # Dynamic Sidebar Component View
+│       ├── page-dashboard.php  # Dashboard Content View
+│       ├── roles.php           # Role & Permission Management Table View
+│       └── users.php           # User Account Management Table View
+├── public_html/                # Web Server Document Root (Public Entry Points)
+│   ├── ex-genpdf.php           # Thai Script PDF Generation Demonstration Script
+│   ├── index copy.php          # Routing Logic Backup
+│   ├── index.php               # Front Controller, Interceptor & Request Router
+│   ├── info.php                # Server Environment Diagnostics Script
+│   ├── logout.php              # Session Destruction & Sign-Out Handler
+│   ├── menu-manager.php        # Visual Drag-and-Drop Sidebar Menu Designer (Dev Tool)
+│   └── process.php             # Asynchronous AJAX Process Controller
+├── LICENSE                     # Apache-2.0 Open Source License
+├── OAUTH_DOCUMENTATION.md      # APKS Central OAuth2 Identity Provider Specifications
+└── README.md                   # Application Documentation
 ```
 
 ---
 
-## ✨ Core Features & Integration
+## ✨ Key Features & Architecture
 
-### 1. Simple Custom MVC Router
-Requests are routed dynamically via the front controller `public_html/index.php`.
-- The router accepts query parameters: `?page=<page_id>&action=<action_id>`.
-- The requested page loads its corresponding model `app/model/<page_id>.php` and outputs views into `app/view/<page_id>.php`.
-- Views are seamlessly injected into the global frame wrapper `app/view/layout.php` unless `bypass_layout` is activated (e.g., when rendering standalone PDFs).
+### 1. Custom MVC Front Controller Router
+All application traffic routes through `public_html/index.php`.
+- Accepts clean parameter query structure: `?page=<page_id>&action=<action_id>`.
+- Dynamically executes matching controllers/models in `app/model/<page_id>.php` and renders corresponding views in `app/view/<page_id>.php`.
+- Views are injected into the responsive dashboard frame wrapper `app/view/layout.php` (with support for layout bypassing when rendering raw content like standalone PDFs).
 
-### 2. Localization & Translations
-Dual-language support (English and Thai) is toggled globally.
-- Session-based locale state (`$_SESSION['LANGUAGE'] = 'th' | 'en'`) determines which dictionary is loaded.
-- Standard utility components read labels dynamically using key mappings defined in `app/lang/en.php` and `app/lang/th.php`.
-- Asynchronous translation switches are processed instantly via `public_html/process.php?CMD2PROCESS=LANGUAGE_SET`.
+### 2. Central OAuth2 SSO Client Integration
+APKS Web Application acts as a client connected to the **APKS Central OAuth2 Identity Provider (IdP)**.
+- **SSO Authentication**: Supports standard Authorization Code Grant flow (`?page=user&action=oauth-login`).
+- **CSRF Defense**: Generates and validates cryptographic `state` tokens in `$_SESSION['oauth_state']`.
+- **Automatic Client Synchronization**: Syncs local redirect URIs with the Central Identity Provider via `User::sync_oauth_client_redirect()`.
+- **Token & Profile Exchange**: Exchanges codes for Bearer Access Tokens via `/oauth-token.php` and retrieves user profile resources via `/oauth-userinfo.php`.
+- *For details on the central OAuth server architecture, see [OAUTH_DOCUMENTATION.md](file:///c:/Users/psuwa/OneDrive/Desktop/_dir4dev/app-web/apks-web/OAUTH_DOCUMENTATION.md).*
 
-### 3. Dynamic & Visual Sidebar Menu Manager
-- **Dynamic Configuration**: The sidebar structure is read from `app/menu/sidebar.json`. Highlighting is computed using predefined active rules (`exact_page`, `in_pages`, `exact_page_action`, or `uri_match`).
-- **Interactive Manager**: Developers can navigate to `public_html/menu-manager.php` to access a drag-and-drop sidebar hierarchy designer powered by **SortableJS**. You can add new links, create collapsible folders, nest sub-items, and edit titles, icons, or paths visually.
-- **Auto-Backups**: Saving configurations in the menu manager creates a backup of the previous configuration as `app/menu/sidebar.json.bak` automatically.
+### 3. Role-Based Access Control (RBAC)
+- Dynamic permissions management configured in `app/model/roles.json`.
+- Automatic action scanner (`scan_model_actions()`) discovers available `page:action` endpoints across controller files.
+- Administrator interface at `?page=roles` allows viewing, creating, and modifying system roles and assigning granular resource privileges.
 
-### 4. Schedule-X Calendar
-- The calendar view (`app/view/calendar.php`) loads the Preact-based **Schedule-X** core bundle locally.
-- Supported views: Month Grid, Week, Day, and Month Agenda.
-- Full UI translation is mapped for Thai localization (`th-TH`).
-- Built-in theme parameters configure it to run in **Dark Mode** matching custom capsule-shaped button styles.
+### 4. Dynamic & Visual Sidebar Menu Manager
+- **Rule-Based Navigation**: Sidebar hierarchy loaded from `app/menu/sidebar.json`. Menu item active states are evaluated against dynamic route rules (`exact_page`, `in_pages`, `exact_page_action`, or `uri_match`).
+- **Visual Designer Tool**: Developers can manage menu layouts directly at `public_html/menu-manager.php` using a **SortableJS** powered drag-and-drop hierarchy designer.
+- **Automatic Backup**: Saving changes in the menu manager creates an automated backup file (`app/menu/sidebar.json.bak`).
 
-### 5. Session Authentication
-- Login and registration scripts securely validate input and save accounts locally inside `app/model/users.json`.
-- Passwords are securely encrypted using standard PHP `password_hash` with `PASSWORD_DEFAULT` and checked using `password_verify`.
+### 5. Schedule-X Calendar System
+- View at `?page=calendar` integrates the **Schedule-X** Preact calendar core.
+- Supported Views: Month Grid, Week, Day, and Month Agenda.
+- Full localization matching Thai language settings (`th-TH`).
+- Theme styled for high-contrast dark and modern dashboard aesthetics.
 
-### 6. Thai PDF Generation
-- Integrates TCPDF with the Thai National font **THSarabunPSK** (regular and bold).
-- Uses native UTF-8 Unicode font handling directly without requiring CP874 encodings, displaying Thai characters, vowel marks, and tone marks with correct alignment.
-- An example implementation is provided in `public_html/ex-genpdf.php`.
+### 6. Localization & Translation Engine
+- Instant session-based dual-language switching (`th` / `en`).
+- Dictionary strings managed via `app/lang/en.php` and `app/lang/th.php`.
+- AJAX language switching handled seamlessly via `public_html/process.php?CMD2PROCESS=LANGUAGE_SET`.
 
-### 7. Core Helpers
-- **`apksDATEBE` (`app/lib/functions-datetime.php`)**: Translates date strings between Western Gregorian calendar (AD) and Thai Buddhist Era calendar (BE). Formats long and short Thai month names.
-- **`db_connected` (`app/lib/functions-mysql.php`)**: Establishes PDO database connectors using strict exception modes and real prepared statements. Includes helper queries like `insertRecord`.
-- **General Utilities**: Includes random token generation, custom RFC-4122 v4 UUID binary converters, and JSON-formatted file event logging.
+### 7. Thai PDF Generation (TCPDF Integration)
+- Includes TCPDF with pre-compiled UTF-8 support for the **THSarabunPSK** national Thai font.
+- Features custom header layout generator in `app/pdf/temp-header.php`.
+- Solves Thai character, tone mark, and vowel alignment issues natively without requiring CP874 conversion.
+- Demonstration available at `public_html/ex-genpdf.php`.
+
+### 8. Core Utilities & Helper Suite
+- **`apksDATEBE` (`app/lib/functions-datetime.php`)**: Gregorian calendar (AD) to Thai Buddhist Era (BE) converter with full and short month name formatters.
+- **`db_connected` (`app/lib/functions-mysql.php`)**: Secure PDO MySQL connection handler with strict exception handling and statement helper methods like `insertRecord`.
+- **System Event Logging (`app/lib/functions.php`)**: Event logging engine (`log_event()`) saving structured JSON logs under `app/logs/`.
 
 ---
 
-## 🚀 Setup & Installation
+## 🚀 Setup & Configuration
 
 ### Prerequisites
-- PHP 7.4 or higher
-- Apache, Nginx, or PHP Built-in Server
-- Write permissions enabled on folders:
-  - `app/logs/` (for logging events)
-  - `app/menu/` (for updating sidebar configurations)
-  - `app/model/` (for seeding and saving local users)
+- **PHP**: 7.4 or higher with PDO MySQL extensions enabled
+- **Web Server**: Apache, Nginx, or PHP Built-in Web Server
+- **Write Permissions**: Required for:
+  - `app/logs/` (Event logging)
+  - `app/menu/` (Sidebar configuration updates)
+  - `app/model/` (Local credentials and roles storage)
+  - `app/data/` (Calendar event records)
 
-### Setup Steps
-1. **Configure Web Server**: Point your host's document root to the `public_html/` directory.
-   - *Alternative (PHP Built-in Server)*: Navigate to the repository root and run:
+### Installation & Server Setup
+1. **Configure Document Root**: Set your web server document root to point to the `public_html/` folder.
+   - *Using PHP Built-in Server*: Navigate to the repository root directory and run:
      ```bash
      php -S localhost:8000 -t public_html
      ```
-2. **Setup Directories**: Ensure the application configuration is resolved correctly in `app/config/config.php`.
-3. **Database Configuration** (Optional): If MySQL queries are needed, customize connection variables in `app/lib/functions-mysql.php`:
+2. **Central Configuration (`app/config/config.php`)**:
+   Adjust application path mappings and OAuth SSO credentials if necessary:
+   ```php
+   $config = [
+       'PATH_TO_MODEL'       => APPLICATION_PATH . DS . 'model' . DS,
+       'PATH_TO_VIEW'        => APPLICATION_PATH . DS . 'view' . DS,
+       'PATH_TO_LANG'        => APPLICATION_PATH . DS . 'lang' . DS,
+       'PATH_TO_DATA'        => APPLICATION_PATH . DS . 'data' . DS,
+       'PATH_TO_PDF'         => APPLICATION_PATH . DS . 'pdf' . DS,
+       'PATH_TO_LIB'         => APPLICATION_PATH . DS . 'lib' . DS,
+       'OAUTH_CLIENT_ID'     => 'client_Sj9qFMF2HCzw2DMb',
+       'OAUTH_CLIENT_SECRET' => 'secret_xclpZSBy4uEIa678KC5Vi9yElbibgxet',
+       'OAUTH_PROVIDER_URL'  => 'http://localhost/htdocs/app-web-1/apks-users/public_html/',
+   ];
+   ```
+3. **Database Configuration** (Optional):
+   Set database connection parameters in `app/lib/functions-mysql.php`:
    ```php
    const DB_HOST = 'localhost';
    const DB_USER = 'root';
    const DB_PASS = 'your_password';
    const DB_NAME = 'your_db';
-   const DB_PORT = 3306; // or 8889
+   const DB_PORT = 3306;
    ```
 
-### Access Points
-- **Web App**: `http://localhost:8000/`
-- **Sidebar Menu Manager (Developer tool)**: `http://localhost:8000/menu-manager.php`
-- **PDF Generation Example**: `http://localhost:8000/ex-genpdf.php`
+### 🔗 Quick Access Points
+
+| Route / Endpoint | Description | Access Level |
+| :--- | :--- | :--- |
+| `http://localhost:8000/` | Main Application Dashboard | Public / Guest / User |
+| `http://localhost:8000/index.php?page=user&action=user-login` | Sign-in (Local + Central OAuth SSO) | Public |
+| `http://localhost:8000/index.php?page=users` | User Account Management | Administrator |
+| `http://localhost:8000/index.php?page=roles` | RBAC Role & Permission Management | Administrator |
+| `http://localhost:8000/index.php?page=calendar` | Schedule-X Interactive Calendar | Authenticated User |
+| `http://localhost:8000/menu-manager.php` | Drag-and-Drop Sidebar Designer | Developer / Admin |
+| `http://localhost:8000/ex-genpdf.php` | Thai PDF Generation Demo | Public / Developer |
+
+---
+
+## 📜 License
+
+This project is licensed under the Apache-2.0 License. See the [LICENSE](file:///c:/Users/psuwa/OneDrive/Desktop/_dir4dev/app-web/apks-web/LICENSE) file for details.

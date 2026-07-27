@@ -124,7 +124,7 @@ class User {
         if ($dir === '/' || $dir === '\\') {
             $dir = '';
         }
-        return $protocol . "://" . $host . $dir . '/';
+        return $protocol . "://" . $host . $dir . '/index.php';
     }
 
     // Get the absolute base URL of the central identity provider
@@ -281,6 +281,10 @@ switch ($ACT2PROCESS):
                 $res = api_users_request('POST', 'create', ['username' => $username, 'password' => $password, 'application' => $application]);
                 if (isset($res['status']) && $res['status'] === 'success') {
                     log_event('user_register', 'success', 'User registered successfully via API: ' . $username, $username);
+                    
+                    // Save to local users.json so subsequent logins work
+                    User::createUser($username, $password, $application);
+
                     // Auto-login after registration
                     $_SESSION['loggedin'] = true;
                     $_SESSION['username'] = $username;

@@ -7,9 +7,9 @@ $config = [
     'PATH_TO_DATA' => APPLICATION_PATH . DS . 'data' . DS,
     'PATH_TO_PDF' => APPLICATION_PATH . DS . 'pdf' . DS,
     'PATH_TO_LIB' => APPLICATION_PATH . DS . 'lib' . DS,
-    'OAUTH_CLIENT_ID' => 'client_NTG0rfPPsiUp9uMZ',
-    'OAUTH_CLIENT_SECRET' => 'secret_tQIVG7dSje6QNOcOlh1cLk3SXroTllrd',
-    'OAUTH_PROVIDER_URL' => null, // Auto-detected if null
+    'OAUTH_CLIENT_ID' => 'client_Sj9qFMF2HCzw2DMb',
+    'OAUTH_CLIENT_SECRET' => 'secret_xclpZSBy4uEIa678KC5Vi9yElbibgxet',
+    'OAUTH_PROVIDER_URL' => 'http://localhost/htdocs/app-web-1/apks-users/public_html/', // Auto-detected if null
 ];
 
 include_once $config['PATH_TO_LIB'] . 'functions.php';

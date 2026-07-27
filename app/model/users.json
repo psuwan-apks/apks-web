@@ -3,5 +3,17 @@
         "username": "admin",
         "password_hash": "$2y$10$TGIlnKXJ8.7fVGJpUWxBqekLAKq80UWuXH9atyF9MpYnVJVBd1LgG",
         "role": "admin"
+    },
+    {
+        "username": "test2",
+        "password_hash": "$2y$10$j03edwrqM8L7VrquFLbKJ.HM3Ch\/QDfJyRRGkz2x5YH4xUVMaMhTC",
+        "application": "apks-web",
+        "role": "user"
+    },
+    {
+        "username": "psuwan",
+        "password_hash": "$2y$10$HPkKD1qXgyrCT2Ja8jMGLehn7QiQbVTqAWo6L\/QzGsL7NPPhtPjF.",
+        "application": "apks-web",
+        "role": "user"
     }
 ]
